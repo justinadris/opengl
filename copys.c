@@ -103,7 +103,11 @@ int main(int argc, char* argv[]) {
         write("dino_game/fragment.shader", ".");
         write("dino_game/main.c", ".");
     }
+    else if (strcmp(argv[1], "dump") == 0) {
+        write("dump_compiled_shader/vertex.shader", ".");
+        write("dump_compiled_shader/fragment.shader", ".");
+        write("dump_compiled_shader/main.c", ".");
+    }
 
     return 0;
-    
 }

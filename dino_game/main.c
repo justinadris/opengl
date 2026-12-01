@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-char* ReadFile(const char* filepath) {
+char* read_file(const char* filepath) {
     FILE* f = fopen(filepath, "rb");
 
     fseek(f, 0, SEEK_END);
@@ -20,20 +20,22 @@ char* ReadFile(const char* filepath) {
     return buffer;
 }
 
-GLuint CreateShader(const char* filename, GLuint shaderType) {
-    char* shaderSource = ReadFile(filename);
-    GLuint shader = glCreateShader(shaderType);
+GLuint compile_shader(char* shaderSource, GLenum type) {
+    char* src = read_file(shaderSource);
 
-    glShaderSource(shader, 1, (const char**)&shaderSource, NULL);
+    GLuint shader = glCreateShader(type);
+    glShaderSource(shader, 1, &src, NULL);
     glCompileShader(shader);
 
-    free(shaderSource);
-    return shader;
+    free(src);
+    return shader;    
 }
 
-GLuint CreateProgram(GLuint vertex, GLuint fragment) {
+GLuint compile_program(char* vsrc, char* fsrc) {
+    GLuint vertex = compile_shader(vsrc, GL_VERTEX_SHADER);
+    GLuint fragment = compile_shader(fsrc, GL_FRAGMENT_SHADER);
+ 
     GLuint program = glCreateProgram();
-
     glAttachShader(program, vertex);
     glAttachShader(program, fragment);
     glLinkProgram(program);
@@ -50,7 +52,7 @@ typedef struct {
     float height;
 } GameObject;
 
-bool CheckCollision(GameObject a, GameObject b) {
+bool check_collision(GameObject a, GameObject b) {
     return (
         a.x < b.x + b.width &&
         a.x + a.width > b.x &&
@@ -67,11 +69,8 @@ int main(void) {
     glfwMakeContextCurrent(window);
 
     glewInit();
-   
-    GLuint vertexShader = CreateShader("vertex.shader", GL_VERTEX_SHADER);
-    GLuint fragmentShader = CreateShader("fragment.shader", GL_FRAGMENT_SHADER);
 
-    GLuint program = CreateProgram(vertexShader, fragmentShader);
+    GLuint program = compile_program("vertex.shader", "fragment.shader");
 
     float vertices[] = {
         0.0f, 0.0f,
@@ -168,7 +167,7 @@ int main(void) {
             }
 
             // Collision
-            if (CheckCollision(dino, cactus)) {
+            if (check_collision(dino, cactus)) {
                 gameOver = true;
 
                 printf("GAME OVER\n");

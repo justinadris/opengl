@@ -16,34 +16,32 @@ char* read_file(const char* filepath) {
     fread(buffer, 1, len, f);
     buffer[len] = '\0';
 
-    fclose(len);
+    fclose(f);
     return buffer;
 }
 
-GLuint compile_program(const char* vertex, const char* fragment) {
-    
-    char* vsrc = read_file(vertex);
-    char* fsrc = read_file(fragment);
+GLuint compile_shader(char* shaderSource, GLenum type) {
+    char* src = read_file(shaderSource);
 
-    GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertexShader, 1, &vsrc, NULL);
-    glCompileShader(vertexShader);
+    GLuint shader = glCreateShader(type);
+    glShaderSource(shader, 1, &src, NULL);
+    glCompileShader(shader);
 
-    GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragmentShader, 1, &fsrc, NULL);
-    glCompileShader(fragmentShader);
+    free(src);
+    return shader;    
+}
 
+GLuint compile_program(char* vsrc, char* fsrc) {
+    GLuint vertex = compile_shader(vsrc, GL_VERTEX_SHADER);
+    GLuint fragment = compile_shader(fsrc, GL_FRAGMENT_SHADER);
+ 
     GLuint program = glCreateProgram();
-    glAttachShader(program, vertexShader);
-    glAttachShader(program, fragmentShader);
+    glAttachShader(program, vertex);
+    glAttachShader(program, fragment);
     glLinkProgram(program);
 
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
-
-    free(vsrc);
-    free(fsrc);
-
+    glDeleteShader(vertex);
+    glDeleteShader(fragment);
     return program;
 }
 
